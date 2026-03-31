@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>India GIS Dashboard</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+      display: flex;
+      background: #f4f6f9;
+    }
+
+    .sidebar {
+      width: 220px;
+      background: #2c3e50;
+      color: white;
+      padding: 20px;
+      height: 100vh;
+    }
+
+    .main {
+      flex: 1;
+      padding: 20px;
+    }
+
+    .cards {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 15px;
+      flex: 1;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    #map {
+      height: 500px;
+      border-radius: 10px;
+    }
+
+    .legend {
+      background: white;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 8px;
+    }
+  </style>
+
+</head>
+
+<body>
+
+<div class="sidebar">
+  <h2>SARS GIS</h2>
+  <p>Dashboard</p>
+  <p>Analytics</p>
+  <p>Reports</p>
+</div>
+
+<div class="main">
+
+  <h2>India Scheme Analytics Dashboard</h2>
+
+  <div class="cards">
+    <div class="card">Total Beneficiaries<br><b>1,25,000</b></div>
+    <div class="card">Total Amount<br><b>₹350 Cr</b></div>
+    <div class="card">States Covered<br><b>28</b></div>
+  </div>
+
+  <div id="map"></div>
+
+  <div class="legend">
+    <b>Legend:</b><br>
+    🔴 High (>300)<br>
+    🟠 Medium (150–300)<br>
+    🔵 Low (<150)
+  </div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+
+var map = L.map('map').setView([22.9734, 78.6569], 5);
+
+// Base map
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+// Expanded state data
+var stateData = {
+  "Andhra Pradesh": 200,
+  "Telangana": 250,
+  "Maharashtra": 400,
+  "Karnataka": 300,
+  "Tamil Nadu": 280,
+  "Kerala": 150,
+  "Uttar Pradesh": 500,
+  "Bihar": 350,
+  "Delhi": 220,
+  "Rajasthan": 270,
+  "Madhya Pradesh": 260,
+  "West Bengal": 310,
+  "Punjab": 180,
+  "Haryana": 210,
+  "Odisha": 230
+};
+
+// Full India GeoJSON
+fetch('https://raw.githubusercontent.com/geohacker/india/master/state/india_state.geojson')
+.then(res => res.json())
+.then(data => {
+
+  L.geoJSON(data, {
+
+    style: function(feature) {
+
+      let stateName = feature.properties.NAME_1;
+      let value = stateData[stateName] || 100;
+
+      let color =
+        value > 300 ? 'red' :
+        value > 150 ? 'orange' :
+        'blue';
+
+      return {
+        fillColor: color,
+        weight: 1,
+        color: 'white',
+        fillOpacity: 0.7
+      };
+    },
+
+    onEachFeature: function(feature, layer) {
+
+      let stateName = feature.properties.NAME_1;
+      let value = stateData[stateName] || 100;
+
+      layer.bindPopup(
+        `<b>${stateName}</b><br>
+         Beneficiaries: ${value}<br>
+         Amount: ₹${value * 1000}`
+      );
+
+    }
+
+  }).addTo(map);
+
+});
+
+</script>
+
+</body>
+</html>
